@@ -1,0 +1,8 @@
+{
+  "name": "morimori-games",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/keihi_core.test.mjs"
+  }
+}
