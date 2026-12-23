@@ -16,10 +16,11 @@
         <div class="hud-top">
           <div class="fighter-hud">
             <div class="f-name-row p1">
-              <span>あなた</span>
+              <span id="p1-label">あなた</span>
               <span id="p1-orbs" class="orbs"></span>
             </div>
             <div class="hp-track"><div id="p1-hp" class="hp-fill p1"></div></div>
+            <div class="gauge-track"><div id="p1-gauge" class="gauge-fill"></div></div>
           </div>
 
           <div class="timer-box">
@@ -33,12 +34,16 @@
               <span id="cpu-orbs" class="orbs"></span>
             </div>
             <div class="hp-track"><div id="cpu-hp" class="hp-fill cpu"></div></div>
+            <div class="gauge-track"><div id="cpu-gauge" class="gauge-fill"></div></div>
           </div>
         </div>
 
         <div class="hud-sub">
           <a class="back-btn" href="../../">← 一覧へ</a>
-          <span id="hud-streak">連勝: 0</span>
+          <div class="hud-sub-right">
+            <span id="hud-streak">連勝: 0</span>
+            <button id="btn-mute" type="button" class="mute-btn" aria-label="効果音切替">🔊</button>
+          </div>
         </div>
       </div>
 
@@ -47,15 +52,18 @@
       <div id="start-overlay" class="overlay">
         <div class="panel">
           <h1>⚔️ 影刃（KAGEBA）3D</h1>
-          <p>月夜の竹林道場で戦う、漆黒シルエット3D忍者格ゲー。<br />先に2本取った方の勝ち！</p>
+          <p>ゲージ満タンで必殺技「影斬り」！先に2本取った方の勝ち。</p>
           <div class="stat-row">
             <div class="stat-box"><span id="stat-wins" class="num">0</span><span class="lbl">通算勝利</span></div>
             <div class="stat-box"><span id="stat-streak" class="num">0</span><span class="lbl">現在連勝</span></div>
             <div class="stat-box"><span id="stat-best" class="num">0</span><span class="lbl">最高連勝</span></div>
           </div>
+          <div class="pick-label">武器を選ぶ</div>
+          <div id="weapon-picks" class="pick-row"></div>
+          <div class="pick-label">ステージを選ぶ</div>
+          <div id="stage-picks" class="pick-row"></div>
           <div class="key-hint">
-            PC：A/D（←→）移動 ・ W/↑ ジャンプ ・ J/Z 弱 ・ K/X 強 ・ L/S/↓ ガード<br />
-            スマホ：下の仮想ボタンで操作！
+            PC：A/D（←→）移動・W/↑ ジャンプ・J/Z 弱・K/X 強・L/S/↓ 守・Space/U 影斬り
           </div>
           <div class="btn-row">
             <button id="btn-start" type="button" class="btn primary">勝負を始める！</button>
@@ -76,6 +84,9 @@
             <button id="btn-replay" type="button" class="btn primary">もう1戦！</button>
             <button id="btn-copy" type="button" class="btn dark">結果をコピー</button>
           </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button id="btn-settings" type="button" class="btn dark">武器・ステージ変更</button>
+          </div>
           <div id="toast" class="toast" role="status" aria-live="polite"></div>
         </div>
       </div>
@@ -91,6 +102,7 @@
         <button type="button" class="ctrl-btn atk-guard" data-ctrl="guard" aria-label="ガード">守</button>
         <button type="button" class="ctrl-btn atk-light" data-ctrl="light" aria-label="弱攻撃">弱</button>
         <button type="button" class="ctrl-btn atk-heavy" data-ctrl="heavy" aria-label="強攻撃">強</button>
+        <button type="button" id="btn-special" class="ctrl-btn atk-special" data-ctrl="special" aria-label="影斬り">影</button>
       </div>
     </div>
   </div>

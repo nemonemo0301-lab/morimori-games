@@ -10,6 +10,44 @@ function makeSilhouetteMat(color = 0x0b0d14, emissive = 0x000000, emissiveIntens
   });
 }
 
+function buildWeaponMesh(kind, bodyMat, bladeMat, accentHex) {
+  const g = new THREE.Group();
+  if (kind === "naginata") {
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.028, 1.55, 8), bodyMat);
+    shaft.rotation.z = Math.PI / 2;
+    shaft.position.x = 0.52;
+    g.add(shaft);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.08), makeSilhouetteMat(0x283244, accentHex, 0.25));
+    guard.position.x = 1.24;
+    g.add(guard);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.09, 0.02), bladeMat);
+    blade.position.x = 1.6;
+    g.add(blade);
+  } else if (kind === "dual") {
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.22, 8), bodyMat);
+    hilt.rotation.z = Math.PI / 2;
+    g.add(hilt);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.11, 0.08), makeSilhouetteMat(0x283244, accentHex, 0.25));
+    guard.position.x = 0.1;
+    g.add(guard);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.052, 0.018), bladeMat);
+    blade.position.x = 0.54;
+    g.add(blade);
+  } else {
+    // katana
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.24, 8), bodyMat);
+    hilt.rotation.z = Math.PI / 2;
+    g.add(hilt);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.13, 0.09), makeSilhouetteMat(0x283244, accentHex, 0.22));
+    guard.position.x = 0.12;
+    g.add(guard);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.055, 0.018), bladeMat);
+    blade.position.x = 0.72;
+    g.add(blade);
+  }
+  return g;
+}
+
 function buildNinjaRig(accentHex) {
   const root = new THREE.Group();
   const bodyMat = makeSilhouetteMat(0x0b0d14, 0x0d1424, 0.22);
@@ -19,31 +57,26 @@ function buildNinjaRig(accentHex) {
     roughness: 0.2,
     metalness: 0.9,
     emissive: accentHex,
-    emissiveIntensity: 0.28,
+    emissiveIntensity: 0.3,
   });
 
-  // 胴体ピボット
   const hips = new THREE.Group();
   hips.position.y = 0.92;
   root.add(hips);
 
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.42, 6, 12), bodyMat);
   torso.position.y = 0.34;
-  torso.castShadow = true;
   hips.add(torso);
 
-  // 腰帯
   const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.14, 12), makeSilhouetteMat(accentHex, accentHex, 0.35));
   sash.position.y = 0.08;
   hips.add(sash);
 
-  // 頭・光る目・鉢巻
   const head = new THREE.Group();
   head.position.set(0, 0.78, 0);
   hips.add(head);
 
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), bodyMat);
-  skull.castShadow = true;
   head.add(skull);
 
   const eye = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.036, 0.12), accentMat);
@@ -62,7 +95,6 @@ function buildNinjaRig(accentHex) {
   tail.position.set(-0.34, 0.06, 0);
   head.add(tail);
 
-  // 腕＋刀（右腕をメイン攻撃腕に）
   const armR = new THREE.Group();
   armR.position.set(0.05, 0.54, 0.22);
   hips.add(armR);
@@ -77,22 +109,22 @@ function buildNinjaRig(accentHex) {
   lowerR.position.y = -0.15;
   foreR.add(lowerR);
 
-  // 刀
-  const sword = new THREE.Group();
-  sword.position.set(0.02, -0.28, 0);
-  foreR.add(sword);
-  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.24, 8), bodyMat);
-  hilt.rotation.z = Math.PI / 2;
-  sword.add(hilt);
-  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.13, 0.09), makeSilhouetteMat(0x283244, accentHex, 0.2));
-  guard.position.x = 0.12;
-  sword.add(guard);
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.055, 0.018), bladeMat);
-  blade.position.x = 0.72;
-  sword.add(blade);
+  const swordMount = new THREE.Group();
+  swordMount.position.set(0.02, -0.28, 0);
+  foreR.add(swordMount);
 
-  // 斬撃トレイル（円弧）
-  const trailGeo = new THREE.RingGeometry(0.85, 1.48, 22, 1, -Math.PI * 0.45, Math.PI * 0.9);
+  const armL = new THREE.Group();
+  armL.position.set(-0.04, 0.54, -0.22);
+  hips.add(armL);
+  const upperL = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.38, 4, 8), bodyMat);
+  upperL.position.y = -0.22;
+  armL.add(upperL);
+
+  const leftSwordMount = new THREE.Group();
+  leftSwordMount.position.set(0.02, -0.36, 0);
+  armL.add(leftSwordMount);
+
+  const trailGeo = new THREE.RingGeometry(0.85, 1.52, 24, 1, -Math.PI * 0.48, Math.PI * 0.96);
   const trailMat = new THREE.MeshBasicMaterial({
     color: accentHex,
     transparent: true,
@@ -105,15 +137,6 @@ function buildNinjaRig(accentHex) {
   trail.position.set(0.55, 0.42, 0);
   hips.add(trail);
 
-  // 左腕
-  const armL = new THREE.Group();
-  armL.position.set(-0.04, 0.54, -0.22);
-  hips.add(armL);
-  const upperL = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.38, 4, 8), bodyMat);
-  upperL.position.y = -0.22;
-  armL.add(upperL);
-
-  // 脚
   const legR = new THREE.Group();
   legR.position.set(0.05, 0, 0.12);
   hips.add(legR);
@@ -128,7 +151,6 @@ function buildNinjaRig(accentHex) {
   thighL.position.y = -0.36;
   legL.add(thighL);
 
-  // 足元の影ディスク
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.55, 20),
     new THREE.MeshBasicMaterial({ color: 0x05070c, transparent: true, opacity: 0.45 })
@@ -137,29 +159,47 @@ function buildNinjaRig(accentHex) {
   shadow.position.y = 0.015;
   root.add(shadow);
 
-  return { root, hips, head, tail, armR, foreR, armL, legR, legL, sword, trail, bodyMat, shadow };
+  const rig = {
+    root, hips, head, tail, armR, foreR, armL, legR, legL,
+    sword: swordMount, leftSword: leftSwordMount, trail, bodyMat, shadow,
+    weaponId: null,
+  };
+
+  rig.setWeapon = (weaponId) => {
+    if (rig.weaponId === weaponId) return;
+    rig.weaponId = weaponId;
+    while (swordMount.children.length) swordMount.remove(swordMount.children[0]);
+    while (leftSwordMount.children.length) leftSwordMount.remove(leftSwordMount.children[0]);
+    swordMount.add(buildWeaponMesh(weaponId, bodyMat, bladeMat, accentHex));
+    if (weaponId === "dual") {
+      leftSwordMount.add(buildWeaponMesh("dual", bodyMat, bladeMat, accentHex));
+    }
+  };
+  rig.setWeapon("katana");
+  return rig;
 }
 
 function animateRig(rig, f, nowSec) {
+  rig.setWeapon(f.weapon || "katana");
   rig.root.position.set(f.x, f.y, 0);
   rig.root.rotation.y = f.facing >= 0 ? 0 : Math.PI;
   rig.shadow.position.y = -f.y + 0.02;
   rig.shadow.scale.setScalar(Math.max(0.45, 1 - f.y * 0.16));
 
-  // 帯の揺れ
   rig.tail.rotation.z = Math.sin(nowSec * 6.5 + (f.id === "cpu" ? 1.5 : 0)) * 0.24 - 0.14;
   rig.trail.material.opacity = 0;
 
-  // 被弾フラッシュ
   if (f.flashTime > 0) {
     rig.bodyMat.emissive.setHex(0xffffff);
-    rig.bodyMat.emissiveIntensity = 0.55;
+    rig.bodyMat.emissiveIntensity = 0.58;
+  } else if (f.state === "special") {
+    rig.bodyMat.emissive.setHex(f.id === "cpu" ? 0xff4d6d : 0x52d6ff);
+    rig.bodyMat.emissiveIntensity = 0.65;
   } else {
     rig.bodyMat.emissive.setHex(0x0d1424);
     rig.bodyMat.emissiveIntensity = 0.22;
   }
 
-  // デフォルトリセット
   rig.hips.rotation.set(0, 0, 0);
   rig.hips.position.y = 0.92;
   rig.head.rotation.set(0, 0, 0);
@@ -169,6 +209,7 @@ function animateRig(rig, f, nowSec) {
   rig.legR.rotation.set(0, 0, 0);
   rig.legL.rotation.set(0, 0, 0);
   rig.sword.rotation.set(0, 0, 0);
+  rig.leftSword.rotation.set(0, 0, 0);
 
   if (f.state === "idle") {
     const b = Math.sin(nowSec * 3.4);
@@ -211,12 +252,13 @@ function animateRig(rig, f, nowSec) {
     rig.armR.rotation.z = 1.2 - swing * 0.95;
     rig.foreR.rotation.z = 0.18;
     rig.sword.rotation.z = -0.12;
+    rig.armL.rotation.z = f.weapon === "dual" ? -0.4 + swing * 0.9 : -0.4;
     rig.legR.rotation.z = -0.35;
     rig.legL.rotation.z = 0.38;
-    if (p > 0.24 && p < 0.72) {
-      rig.trail.material.opacity = (1 - Math.abs(p - 0.45) * 3.5) * 0.75;
+    if (p > 0.2 && p < 0.74) {
+      rig.trail.material.opacity = (1 - Math.abs(p - 0.45) * 3.2) * 0.75;
       rig.trail.rotation.z = -0.3;
-      rig.trail.scale.setScalar(0.92);
+      rig.trail.scale.setScalar(f.weapon === "naginata" ? 1.18 : 0.92);
     }
   } else if (f.state === "heavy") {
     const p = Math.min(1, f.stateTime / 0.62);
@@ -239,8 +281,23 @@ function animateRig(rig, f, nowSec) {
       if (s < 0.55) {
         rig.trail.material.opacity = (1 - s / 0.55) * 0.95;
         rig.trail.rotation.z = 0.05;
-        rig.trail.scale.setScalar(1.24);
+        rig.trail.scale.setScalar(f.weapon === "naginata" ? 1.48 : 1.24);
       }
+    }
+  } else if (f.state === "special") {
+    // 必殺技：影斬り！高速ダッシュ＋巨大斬撃アーク
+    const p = Math.min(1, f.stateTime / 0.68);
+    rig.hips.rotation.z = -0.42;
+    rig.armR.rotation.z = 2.8 - Math.min(1, p * 2.5) * 3.8;
+    rig.foreR.rotation.z = 0.05;
+    rig.sword.rotation.z = -0.1;
+    rig.armL.rotation.z = f.weapon === "dual" ? 1.9 - Math.min(1, p * 2.5) * 2.6 : -0.9;
+    rig.legR.rotation.z = -0.6;
+    rig.legL.rotation.z = 0.7;
+    if (p > 0.12 && p < 0.75) {
+      rig.trail.material.opacity = 1.0 - Math.abs(p - 0.38) * 1.9;
+      rig.trail.rotation.z = p * 1.8;
+      rig.trail.scale.setScalar(1.92);
     }
   } else if (f.state === "hitstun") {
     rig.hips.rotation.z = 0.36;
@@ -258,94 +315,216 @@ function animateRig(rig, f, nowSec) {
   }
 }
 
-export function createShadowRenderer(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+function buildStageGroup(stageId) {
+  const g = new THREE.Group();
+  const lanternLights = [];
+  let snowSystem = null;
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x111a2b);
-  scene.fog = new THREE.FogExp2(0x162238, 0.042);
+  if (stageId === "sunset") {
+    // 夕焼けの五重塔
+    const sun = new THREE.Mesh(
+      new THREE.CircleGeometry(4.6, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a, fog: false })
+    );
+    sun.position.set(0, 2.7, -16);
+    g.add(sun);
 
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 80);
-  camera.position.set(0, 2.55, 8.6);
-  camera.lookAt(0, 1.35, 0);
+    const sunGlow = new THREE.Mesh(
+      new THREE.CircleGeometry(7.2, 48),
+      new THREE.MeshBasicMaterial({ color: 0xff6b35, transparent: true, opacity: 0.28, fog: false })
+    );
+    sunGlow.position.set(0, 2.7, -16.2);
+    g.add(sunGlow);
 
-  // ライティング（月光バックライト＋淡い環境光）
-  scene.add(new THREE.HemisphereLight(0x8bb6e8, 0x1a1e28, 0.85));
-  const moonLight = new THREE.DirectionalLight(0xd9ecff, 1.35);
-  moonLight.position.set(0, 6, -9);
-  scene.add(moonLight);
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 0.4, 7.5),
+      new THREE.MeshStandardMaterial({ color: 0x2a1814, roughness: 0.72, metalness: 0.15 })
+    );
+    floor.position.set(0, -0.2, 0);
+    g.add(floor);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(20.2, 0.12, 0.14), new THREE.MeshBasicMaterial({ color: 0xff9b54 }));
+    edge.position.set(0, 0.01, 2.8);
+    g.add(edge);
 
-  // 大きな満月（シルエットがくっきり映える！）
-  const moon = new THREE.Mesh(
-    new THREE.CircleGeometry(3.8, 48),
-    new THREE.MeshBasicMaterial({ color: 0xeaf4ff, fog: false })
-  );
-  moon.position.set(0, 3.6, -16);
-  scene.add(moon);
+    // 五重塔シルエット
+    const pagodaMat = new THREE.MeshBasicMaterial({ color: 0x1a0c0e });
+    const px = 4.6;
+    const pz = -9.5;
+    for (let tier = 0; tier < 5; tier++) {
+      const w = 2.6 - tier * 0.34;
+      const y = 0.6 + tier * 1.15;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 0.9, w * 0.62), pagodaMat);
+      body.position.set(px, y, pz);
+      g.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.85, 0.46, 4), pagodaMat);
+      roof.position.set(px, y + 0.62, pz);
+      roof.rotation.y = Math.PI / 4;
+      g.add(roof);
+    }
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 1.8, 6), pagodaMat);
+    spire.position.set(px, 6.7, pz);
+    g.add(spire);
+  } else if (stageId === "snow") {
+    // 雪の神社
+    const moon = new THREE.Mesh(
+      new THREE.CircleGeometry(3.2, 48),
+      new THREE.MeshBasicMaterial({ color: 0xe6f2ff, fog: false })
+    );
+    moon.position.set(-1.5, 4.0, -16);
+    g.add(moon);
 
-  const moonGlow = new THREE.Mesh(
-    new THREE.CircleGeometry(5.6, 48),
-    new THREE.MeshBasicMaterial({ color: 0x6ea3db, transparent: true, opacity: 0.22, fog: false })
-  );
-  moonGlow.position.set(0, 3.6, -16.2);
-  scene.add(moonGlow);
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 0.4, 7.5),
+      new THREE.MeshStandardMaterial({ color: 0xcbd8e6, roughness: 0.9, metalness: 0.05 })
+    );
+    floor.position.set(0, -0.2, 0);
+    g.add(floor);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(20.2, 0.12, 0.14), new THREE.MeshBasicMaterial({ color: 0x8eaac7 }));
+    edge.position.set(0, 0.01, 2.8);
+    g.add(edge);
 
-  // 道場の板床
-  const floor = new THREE.Mesh(
-    new THREE.BoxGeometry(20, 0.4, 7.5),
-    new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.65, metalness: 0.18 })
-  );
-  floor.position.set(0, -0.2, 0);
-  scene.add(floor);
+    // 朱色の鳥居
+    const toriiMat = new THREE.MeshStandardMaterial({ color: 0x8b2635, roughness: 0.65 });
+    for (const tx of [-2.2, 2.2]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.8, 10), toriiMat);
+      col.position.set(tx, 2.4, -6.5);
+      g.add(col);
+    }
+    const kasagi = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.36, 0.45), toriiMat);
+    kasagi.position.set(0, 4.9, -6.5);
+    g.add(kasagi);
+    const nuki = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.24, 0.26), toriiMat);
+    nuki.position.set(0, 3.85, -6.5);
+    g.add(nuki);
 
-  const floorEdge = new THREE.Mesh(
-    new THREE.BoxGeometry(20.2, 0.12, 0.14),
-    new THREE.MeshBasicMaterial({ color: 0x456085 })
-  );
-  floorEdge.position.set(0, 0.01, 2.8);
-  scene.add(floorEdge);
+    // 降り積もる雪パーティクル
+    const count = 140;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 20;
+      positions[i * 3 + 1] = Math.random() * 8;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 12;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.11, transparent: true, opacity: 0.8 });
+    snowSystem = new THREE.Points(geo, mat);
+    g.add(snowSystem);
+  } else {
+    // 月夜の竹林道場（デフォルト）
+    const moon = new THREE.Mesh(
+      new THREE.CircleGeometry(3.8, 48),
+      new THREE.MeshBasicMaterial({ color: 0xeaf4ff, fog: false })
+    );
+    moon.position.set(0, 3.6, -16);
+    g.add(moon);
 
-  // 竹林シルエット群（奥行きレイヤー）
-  const bambooMat = new THREE.MeshStandardMaterial({ color: 0x0e1826, roughness: 0.9 });
-  for (let i = 0; i < 24; i++) {
-    const bx = -13 + i * 1.15 + (Math.sin(i * 3.1) * 0.3);
-    const bz = -4.2 - (i % 3) * 2.1;
-    const h = 7.5 + (i % 4) * 1.2;
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, h, 8), bambooMat);
-    stem.position.set(bx, h / 2 - 0.5, bz);
-    stem.rotation.z = Math.sin(i * 1.7) * 0.06;
-    scene.add(stem);
+    const moonGlow = new THREE.Mesh(
+      new THREE.CircleGeometry(5.6, 48),
+      new THREE.MeshBasicMaterial({ color: 0x6ea3db, transparent: true, opacity: 0.22, fog: false })
+    );
+    moonGlow.position.set(0, 3.6, -16.2);
+    g.add(moonGlow);
+
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 0.4, 7.5),
+      new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.65, metalness: 0.18 })
+    );
+    floor.position.set(0, -0.2, 0);
+    g.add(floor);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(20.2, 0.12, 0.14), new THREE.MeshBasicMaterial({ color: 0x456085 }));
+    edge.position.set(0, 0.01, 2.8);
+    g.add(edge);
+
+    const bambooMat = new THREE.MeshStandardMaterial({ color: 0x0e1826, roughness: 0.9 });
+    for (let i = 0; i < 24; i++) {
+      const bx = -13 + i * 1.15 + Math.sin(i * 3.1) * 0.3;
+      const bz = -4.2 - (i % 3) * 2.1;
+      const h = 7.5 + (i % 4) * 1.2;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, h, 8), bambooMat);
+      stem.position.set(bx, h / 2 - 0.5, bz);
+      stem.rotation.z = Math.sin(i * 1.7) * 0.06;
+      g.add(stem);
+    }
   }
 
-  // 左右の石灯籠（揺らぐ暖かい光）
-  const lanternLights = [];
+  // 共通：左右の石灯籠
+  const postMat = new THREE.MeshStandardMaterial({ color: 0x141820, roughness: 0.9 });
   for (const lx of [-5.8, 5.8]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.35, 0.32), bambooMat);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.35, 0.32), postMat);
     post.position.set(lx, 0.68, -2.1);
-    scene.add(post);
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.28, 4), bambooMat);
+    g.add(post);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.28, 4), postMat);
     cap.position.set(lx, 1.78, -2.1);
     cap.rotation.y = Math.PI / 4;
-    scene.add(cap);
+    g.add(cap);
     const flame = new THREE.Mesh(
       new THREE.BoxGeometry(0.18, 0.22, 0.18),
       new THREE.MeshBasicMaterial({ color: 0xffb95e })
     );
     flame.position.set(lx, 1.48, -2.1);
-    scene.add(flame);
+    g.add(flame);
     const pl = new THREE.PointLight(0xffa742, 2.2, 6);
     pl.position.set(lx, 1.55, -1.6);
-    scene.add(pl);
+    g.add(pl);
     lanternLights.push(pl);
   }
 
-  const playerRig = buildNinjaRig(0x52d6ff); // 蒼白い目＆蒼い刀軌跡
-  const cpuRig = buildNinjaRig(0xff4d6d);    // 紅い目＆紅い刀軌跡
+  return { group: g, lanternLights, snowSystem };
+}
+
+export function createShadowRenderer(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 80);
+  camera.position.set(0, 2.55, 8.6);
+  camera.lookAt(0, 1.35, 0);
+
+  const hemi = new THREE.HemisphereLight(0x8bb6e8, 0x1a1e28, 0.85);
+  scene.add(hemi);
+  const backLight = new THREE.DirectionalLight(0xd9ecff, 1.35);
+  backLight.position.set(0, 6, -9);
+  scene.add(backLight);
+
+  let currentStageId = null;
+  let stageObj = null;
+
+  function applyStage(stageId) {
+    if (currentStageId === stageId && stageObj) return;
+    currentStageId = stageId;
+    if (stageObj) scene.remove(stageObj.group);
+    stageObj = buildStageGroup(stageId);
+    scene.add(stageObj.group);
+
+    if (stageId === "sunset") {
+      scene.background = new THREE.Color(0x471c21);
+      scene.fog = new THREE.FogExp2(0x6e2a25, 0.036);
+      hemi.color.setHex(0xffc38c);
+      hemi.groundColor.setHex(0x2a1414);
+      backLight.color.setHex(0xffd09a);
+    } else if (stageId === "snow") {
+      scene.background = new THREE.Color(0x1f3045);
+      scene.fog = new THREE.FogExp2(0x3a5473, 0.04);
+      hemi.color.setHex(0xd6e8ff);
+      hemi.groundColor.setHex(0x5d7691);
+      backLight.color.setHex(0xf0f7ff);
+    } else {
+      scene.background = new THREE.Color(0x111a2b);
+      scene.fog = new THREE.FogExp2(0x162238, 0.042);
+      hemi.color.setHex(0x8bb6e8);
+      hemi.groundColor.setHex(0x1a1e28);
+      backLight.color.setHex(0xd9ecff);
+    }
+  }
+  applyStage("moon");
+
+  const playerRig = buildNinjaRig(0x52d6ff);
+  const cpuRig = buildNinjaRig(0xff4d6d);
   scene.add(playerRig.root);
   scene.add(cpuRig.root);
 
-  // 火花パーティクル
   const sparks = [];
   const sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
   function spawnSparks(x, y, colorHex, count = 12) {
@@ -355,13 +534,13 @@ export function createShadowRenderer(canvas) {
       mesh.position.set(x, y, (Math.random() - 0.5) * 0.4);
       scene.add(mesh);
       const ang = Math.random() * Math.PI * 2;
-      const spd = 2.6 + Math.random() * 5.2;
+      const spd = 2.6 + Math.random() * 5.8;
       sparks.push({
         mesh,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd + 1.8,
         vz: (Math.random() - 0.5) * 2.5,
-        life: 0.28 + Math.random() * 0.22,
+        life: 0.28 + Math.random() * 0.26,
       });
     }
   }
@@ -379,13 +558,18 @@ export function createShadowRenderer(canvas) {
   window.addEventListener("resize", resize);
 
   function render(match, dt, nowSec) {
-    // ヒット／ガードの火花
+    applyStage(match.stageId || "moon");
+
     for (const ev of match.events) {
-      if (ev.type === "hit") spawnSparks(ev.x, ev.y, 0xffe07d, ev.attack === "heavy" ? 18 : 10);
-      else if (ev.type === "guard") spawnSparks(ev.x, ev.y, 0x8be9ff, 7);
+      if (ev.type === "hit") {
+        const col = ev.attack === "special" ? 0x6ce7ff : 0xffe07d;
+        const cnt = ev.attack === "special" ? 28 : (ev.attack === "heavy" ? 18 : 10);
+        spawnSparks(ev.x, ev.y, col, cnt);
+      } else if (ev.type === "guard") {
+        spawnSparks(ev.x, ev.y, 0x8be9ff, 7);
+      }
     }
 
-    // 火花更新
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
       s.life -= dt;
@@ -402,15 +586,24 @@ export function createShadowRenderer(canvas) {
       }
     }
 
-    // 灯籠の揺らぎ
-    lanternLights.forEach((pl, idx) => {
-      pl.intensity = 2.0 + Math.sin(nowSec * 9 + idx * 2.1) * 0.35;
-    });
+    if (stageObj) {
+      stageObj.lanternLights.forEach((pl, idx) => {
+        pl.intensity = 2.0 + Math.sin(nowSec * 9 + idx * 2.1) * 0.35;
+      });
+      if (stageObj.snowSystem) {
+        const arr = stageObj.snowSystem.geometry.attributes.position.array;
+        for (let i = 0; i < arr.length; i += 3) {
+          arr[i + 1] -= 1.25 * dt;
+          arr[i] += Math.sin(nowSec + i) * 0.35 * dt;
+          if (arr[i + 1] < 0) arr[i + 1] = 8;
+        }
+        stageObj.snowSystem.geometry.attributes.position.needsUpdate = true;
+      }
+    }
 
     animateRig(playerRig, match.player, nowSec);
     animateRig(cpuRig, match.cpu, nowSec);
 
-    // カメラ追従＋ズーム＋シェイク
     const midX = (match.player.x + match.cpu.x) * 0.5;
     const dist = Math.abs(match.player.x - match.cpu.x);
     const targetZ = Math.max(7.2, Math.min(10.8, 5.6 + dist * 0.85));
@@ -424,5 +617,5 @@ export function createShadowRenderer(canvas) {
     renderer.render(scene, camera);
   }
 
-  return { render, resize };
+  return { render, resize, applyStage };
 }
