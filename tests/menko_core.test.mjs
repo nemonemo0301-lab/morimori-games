@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import {
   MENKOS,
+  chargeDurationForStreak,
+  npcBonusForStreak,
+  npcWindForStreak,
   createBattle,
   formatShareText,
   resolveNpcCounter,
@@ -49,6 +52,22 @@ assert.ok(windGainPerTap(MENKOS[2]) > windGainPerTap(MENKOS[1])); // 屋台ラ�
       assert.ok(b.winner === "player" || b.winner === "npc");
     }
   }
+}
+
+
+// 5. 連勝するたびに相手強化＆制限時間短縮される
+{
+  assert.equal(chargeDurationForStreak(0), 3500);
+  assert.equal(chargeDurationForStreak(3), 2900);
+  assert.equal(chargeDurationForStreak(10), 1600);
+  assert.equal(chargeDurationForStreak(20), 1600);
+  assert.equal(npcBonusForStreak(0), 0);
+  assert.equal(npcBonusForStreak(3), 9);
+  assert.equal(npcBonusForStreak(12), 30);
+  assert.ok(npcWindForStreak(6, () => 0.5) > npcWindForStreak(0, () => 0.5));
+  const b5 = createBattle("kaiju", 5, () => 0.2);
+  assert.equal(b5.chargeDurationMs, 2500);
+  assert.equal(b5.npcBonus, 15);
 }
 
 console.log("ALL MENKO_CORE TESTS PASS");

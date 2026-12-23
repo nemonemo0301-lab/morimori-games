@@ -73,10 +73,21 @@ export function windGainPerTap(menko) {
   return 3.0 + menko.wind * 1.3;
 }
 
+export function chargeDurationForStreak(streak) {
+  const s = Math.max(0, Number(streak || 0));
+  return Math.max(1600, CHARGE_DURATION_MS - s * 200);
+}
+
+export function npcBonusForStreak(streak) {
+  const s = Math.max(0, Number(streak || 0));
+  return Math.min(30, s * 3);
+}
+
 export function npcWindForStreak(streak, rng = Math.random) {
-  const base = Math.min(82, 42 + streak * 6);
-  const variance = (rng() - 0.5) * 26;
-  return Math.round(Math.max(25, Math.min(98, base + variance)));
+  const s = Math.max(0, Number(streak || 0));
+  const base = Math.min(94, 42 + s * 7);
+  const variance = (rng() - 0.5) * 24;
+  return Math.round(Math.max(25, Math.min(100, base + variance)));
 }
 
 export function createBattle(playerMenkoId, streak = 0, rng = Math.random) {
@@ -86,6 +97,8 @@ export function createBattle(playerMenkoId, streak = 0, rng = Math.random) {
     active: true,
     round: 1,
     streak,
+    chargeDurationMs: chargeDurationForStreak(streak),
+    npcBonus: npcBonusForStreak(streak),
     player,
     npc,
     playerTotalPower: 0,
@@ -114,7 +127,7 @@ export function resolvePlayerSlam(battle, windPct, rng = Math.random) {
   const clamped = Math.round(Math.max(0, Math.min(100, Number(windPct || 0))));
   if (clamped > battle.bestWindThisMatch) battle.bestWindThisMatch = clamped;
 
-  const npcBonus = Math.min(12, battle.streak * 2);
+  const npcBonus = npcBonusForStreak(battle.streak);
   const attack = calcAttack(battle.player, clamped, rng, 0);
   const resist = calcResist(battle.npc, npcBonus);
   const flipped = attack >= resist;
@@ -140,8 +153,8 @@ export function resolvePlayerSlam(battle, windPct, rng = Math.random) {
 export function resolveNpcCounter(battle, rng = Math.random) {
   if (!battle.active) throw new Error("battle already finished");
   const npcWind = npcWindForStreak(battle.streak, rng);
-  const npcBonus = Math.min(12, battle.streak * 2);
-  const attack = calcAttack(battle.npc, npcWind, rng, Math.round(npcBonus * 0.6));
+  const npcBonus = npcBonusForStreak(battle.streak);
+  const attack = calcAttack(battle.npc, npcWind, rng, Math.round(npcBonus * 0.7));
   const resist = calcResist(battle.player, 0);
   const flipped = attack >= resist;
 

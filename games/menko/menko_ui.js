@@ -1,5 +1,7 @@
 import {
   CHARGE_DURATION_MS,
+  chargeDurationForStreak,
+  npcBonusForStreak,
   MAX_ROUNDS,
   MENKOS,
   createBattle,
@@ -72,6 +74,14 @@ function renderStats() {
   els.statStreak.textContent = String(state.stats.streak);
   els.statBestStreak.textContent = String(state.stats.bestStreak);
   els.statBestWind.textContent = state.stats.bestWind ? `${state.stats.bestWind}%` : "—";
+  const nextSec = (chargeDurationForStreak(state.stats.streak) / 1000).toFixed(1);
+  const nextBonus = npcBonusForStreak(state.stats.streak);
+  const hint = document.getElementById("streak-hint");
+  if (hint) {
+    hint.textContent = state.stats.streak > 0
+      ? `🔥 次の相手：強化+${nextBonus} / 連打時間 ${nextSec}秒`
+      : `制限時間 ${nextSec}秒（連勝するほど相手強化＆時間短縮！）`;
+  }
 }
 
 function renderMenkoList() {
@@ -113,7 +123,7 @@ function renderMenkoList() {
 function renderArena() {
   const b = state.battle;
   if (!b) return;
-  els.roundBadge.textContent = `ラウンド ${b.round} / ${MAX_ROUNDS}・連勝 ${state.stats.streak}`;
+  els.roundBadge.textContent = `ラウンド ${b.round} / ${MAX_ROUNDS}・連勝 ${state.stats.streak}・制限 ${(b.chargeDurationMs / 1000).toFixed(1)}秒`;
   els.powerSummary.textContent = `累計パワー あなた:${b.playerTotalPower} / 相手:${b.npcTotalPower}`;
 
   els.playerSlot.textContent = "";
@@ -127,7 +137,8 @@ function renderArena() {
   els.npcSlot.appendChild(makeDisc(b.npc, "lg", b.npcFlipped));
   const nCap = document.createElement("span");
   nCap.className = "arena-caption";
-  nCap.textContent = `相手（耐:${36 + b.npc.weight * 9 + Math.min(12, b.streak * 2)}）`;
+  const bonusLabel = b.npcBonus > 0 ? " / 強化+" + b.npcBonus : "";
+  nCap.textContent = `相手（耐:${36 + b.npc.weight * 9 + b.npcBonus}${bonusLabel}）`;
   els.npcSlot.appendChild(nCap);
 }
 
@@ -197,13 +208,14 @@ function handleTap() {
     state.windPct = windGainPerTap(state.battle.player);
     els.slamBtn.className = "slam-btn";
     els.slamBtn.textContent = "連打！連打！連打！";
-    updateGauge(state.windPct, CHARGE_DURATION_MS / 1000);
+    const durMs = state.battle.chargeDurationMs;
+    updateGauge(state.windPct, durMs / 1000);
 
     state.timerId = setInterval(() => {
       const elapsed = performance.now() - state.chargeStart;
-      const left = Math.max(0, (CHARGE_DURATION_MS - elapsed) / 1000);
+      const left = Math.max(0, (state.battle.chargeDurationMs - elapsed) / 1000);
       updateGauge(state.windPct, left);
-      if (elapsed >= CHARGE_DURATION_MS) {
+      if (elapsed >= state.battle.chargeDurationMs) {
         finishChargeAndSlam();
       }
     }, 50);
@@ -213,7 +225,7 @@ function handleTap() {
   if (state.phase === "charging") {
     state.windPct = Math.min(100, state.windPct + windGainPerTap(state.battle.player));
     const elapsed = performance.now() - state.chargeStart;
-    const left = Math.max(0, (CHARGE_DURATION_MS - elapsed) / 1000);
+    const left = Math.max(0, (state.battle.chargeDurationMs - elapsed) / 1000);
     updateGauge(state.windPct, left);
     if (state.windPct >= 100) {
       finishChargeAndSlam();
