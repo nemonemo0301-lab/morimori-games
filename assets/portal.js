@@ -8,6 +8,14 @@ const GAMES = [
     tags: ["1人＋NPC2人", "3ターン制", "スマホ対応"],
   },
   {
+    slug: "menko",
+    title: "💥 激突！爆風メンコバトル",
+    status: "PLAYABLE",
+    href: "./games/menko/",
+    desc: "連打で風圧をためて一気にひっくり返せ！特徴が違う5枚のメンコから選んでNPC対戦（連勝記録あり）。",
+    tags: ["連打バトル", "メンコ5種", "連勝モード"],
+  },
+  {
     slug: "coming-soon",
     title: "🧪 次のミニゲーム（開発予定）",
     status: "SOON",
