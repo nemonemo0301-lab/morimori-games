@@ -12,8 +12,16 @@ const GAMES = [
     title: "💥 激突！爆風メンコバトル",
     status: "PLAYABLE",
     href: "./games/menko/",
-    desc: "連打で風圧をためて一気にひっくり返せ！特徴が違う5枚のメンコから選んでNPC対戦（連勝記録あり）。",
+    desc: "連打で風圧をためて一気にひっくり返せ！連勝するほど相手強化＆制限時間が短くなるスリル満点バトル。",
     tags: ["連打バトル", "メンコ5種", "連勝モード"],
+  },
+  {
+    slug: "shadow-ninja",
+    title: "⚔️ 影刃（KAGEBA）3D",
+    status: "PLAYABLE",
+    href: "./games/shadow-ninja/",
+    desc: "シャドウファイト風の3D忍者格ゲー！月夜の竹林道場で漆黒シルエット同士が一騎打ち。PC/スマホ両対応。",
+    tags: ["3D格ゲー", "Three.js", "2本先取"],
   },
   {
     slug: "coming-soon",

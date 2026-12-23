@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/keihi_core.test.mjs && node tests/menko_core.test.mjs"
+    "test": "node tests/keihi_core.test.mjs && node tests/menko_core.test.mjs && node tests/shadow_core.test.mjs"
   }
 }
