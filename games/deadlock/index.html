@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>DEADLOCK｜闇カジノの1発勝負</title>
+  <link rel="stylesheet" href="./deadlock.css" />
+</head>
+<body>
+  <div id="flash-layer" class="flash-layer"></div>
+  <main class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../">
+        <div>
+          <div class="brand-title">🎲 DEADLOCK</div>
+          <div class="brand-sub">闇カジノの1発勝負</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="btn-mute" type="button" class="pill-btn" aria-label="効果音切替">🔊</button>
+        <a class="pill-btn" href="../../">一覧へ</a>
+      </div>
+    </header>
+
+    <section id="start-card" class="table-card modal-card">
+      <h2>今夜も1発、命がけ。</h2>
+      <p>実弾と空砲の残り本数を読むアイテム心理戦。<br />勝てば「持ち逃げ」か「倍プッシュ続行」の2択！</p>
+      <div class="diag-meters">
+        <div class="meter-pill"><span id="stat-best-prize" class="n">0万</span><span class="l">最高持ち逃げ</span></div>
+        <div class="meter-pill"><span id="stat-plays" class="n">0</span><span class="l">通算勝負</span></div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-start" type="button" class="btn gold">席に着く（ゲーム開始）</button>
+      </div>
+    </section>
+
+    <section id="play-card" class="table-card hidden">
+      <div class="status-strip">
+        <span id="round-label">ROUND 1</span>
+        <span id="prize-label">勝利賞金 10万円</span>
+      </div>
+
+      <div id="dealer-box" class="side-box">
+        <div class="side-head">
+          <span class="side-name">🎩 ディーラー</span>
+          <span id="dealer-cuff" class="cuff-badge hidden">🔗 拘束中</span>
+          <div id="dealer-hp" class="hp-row"></div>
+        </div>
+        <div id="dealer-items" class="item-row"></div>
+      </div>
+
+      <div class="center-stage">
+        <div class="shell-bar">
+          <span id="shell-live" class="shell-pill live">実弾 0</span>
+          <span id="shell-blank" class="shell-pill blank">空砲 0</span>
+        </div>
+        <div id="turn-banner" class="gun-banner">あなたのターン</div>
+        <div id="saw-badge" class="saw-badge hidden">🪚 次弾ダメージ2倍！</div>
+        <div id="peek-badge" class="peek-badge hidden"></div>
+      </div>
+
+      <div id="player-box" class="side-box">
+        <div class="side-head">
+          <span class="side-name">😎 あなた</span>
+          <span id="player-cuff" class="cuff-badge hidden">🔗 拘束中</span>
+          <div id="player-hp" class="hp-row"></div>
+        </div>
+        <div id="player-items" class="item-row"></div>
+      </div>
+
+      <div class="action-row">
+        <button id="btn-self" type="button" class="fire-btn self">
+          自分に撃つ
+          <span class="sub">空砲ならもう1ターン</span>
+        </button>
+        <button id="btn-opp" type="button" class="fire-btn opp">
+          相手に撃つ
+          <span class="sub">実弾ならダメージ！</span>
+        </button>
+      </div>
+
+      <div id="log-box" class="log-box"></div>
+    </section>
+
+    <section id="round-win-card" class="table-card modal-card hidden">
+      <h2 id="rw-title">ROUND 1 勝利！</h2>
+      <p>ここまでの獲得賞金：</p>
+      <div id="rw-prize" class="prize-big">10万円</div>
+      <p id="rw-next-desc">倍プッシュで次のディーラーへ挑む？（負けると全額没収）</p>
+      <div class="btn-row two">
+        <button id="btn-cashout" type="button" class="btn green">💰 持ち逃げ確定</button>
+        <button id="btn-double" type="button" class="btn danger">🔥 倍プッシュ続行</button>
+      </div>
+    </section>
+
+    <section id="result-card" class="table-card modal-card hidden">
+      <h2 id="res-heading">勝負あり！</h2>
+      <div class="diag-card">
+        <div id="diag-title" class="diag-title">🎲 勝負師の卵</div>
+        <div class="diag-meters">
+          <div class="meter-pill"><span id="diag-bravery" class="n">50%</span><span class="l">度胸スコア</span></div>
+          <div class="meter-pill"><span id="diag-coward" class="n">50%</span><span class="l">ビビり度</span></div>
+        </div>
+        <div id="diag-moment" class="moment-quote"></div>
+      </div>
+      <div class="btn-row two">
+        <button id="btn-replay" type="button" class="btn gold">もう1戦やる</button>
+        <button id="btn-copy" type="button" class="btn dark">LINE用にコピー</button>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./deadlock_ui.js"></script>
+</body>
+</html>

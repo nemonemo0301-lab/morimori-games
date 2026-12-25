@@ -1,11 +1,19 @@
 const GAMES = [
   {
-    slug: "keihi",
-    title: "🏢 架空社畜カンパニー｜ギリギリ経費ゲーム",
+    slug: "deadlock",
+    title: "🎲 DEADLOCK｜闇カジノの1発勝負",
     status: "PLAYABLE",
-    href: "./games/keihi/",
-    desc: "バレずに一番稼いだ社員が勝ち！🤖部長・🤖たかしを相手に3ターン勝負。疑惑4は50%で内部監査、5以上で確定アウト。",
-    tags: ["1人＋NPC2人", "3ターン制", "スマホ対応"],
+    href: "./games/deadlock/",
+    desc: "実弾/空砲カウント×アイテム5種の極限心理戦！勝てば「持ち逃げ」か「倍プッシュ」。終局の性格診断＆名シーンをLINEに貼って盛り上がろう。",
+    tags: ["NEW", "心理戦", "性格診断＆コピー"],
+  },
+  {
+    slug: "shadow-ninja",
+    title: "⚔️ 影刃（KAGEBA）3D",
+    status: "PLAYABLE",
+    href: "./games/shadow-ninja/",
+    desc: "シャドウファイト風の3D忍者格ゲー！必殺「影斬り」・武器3種・ステージ3種・効果音つき。",
+    tags: ["3D格ゲー", "Three.js", "2本先取"],
   },
   {
     slug: "menko",
@@ -16,20 +24,12 @@ const GAMES = [
     tags: ["連打バトル", "メンコ5種", "連勝モード"],
   },
   {
-    slug: "shadow-ninja",
-    title: "⚔️ 影刃（KAGEBA）3D",
+    slug: "keihi",
+    title: "🏢 架空社畜カンパニー｜ギリギリ経費ゲーム",
     status: "PLAYABLE",
-    href: "./games/shadow-ninja/",
-    desc: "シャドウファイト風の3D忍者格ゲー！月夜の竹林道場で漆黒シルエット同士が一騎打ち。PC/スマホ両対応。",
-    tags: ["3D格ゲー", "Three.js", "2本先取"],
-  },
-  {
-    slug: "coming-soon",
-    title: "🧪 次のミニゲーム（開発予定）",
-    status: "SOON",
-    href: null,
-    desc: "新しいグループ向けミニゲームをここに追加していきます。",
-    tags: ["追加しやすいポータル構成"],
+    href: "./games/keihi/",
+    desc: "バレずに一番稼いだ社員が勝ち！🤖部長・🤖たかしを相手に3ターン勝負。疑惑4は50%で内部監査、5以上で確定アウト。",
+    tags: ["1人＋NPC2人", "3ターン制", "スマホ対応"],
   },
 ];
 
